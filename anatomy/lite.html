@@ -1,0 +1,78 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}button{cursor:pointer}</style><button hidden id="atlasBtn"></button><style>
+#atlas{position:fixed;inset:0;z-index:1000;display:grid;grid-template:68px minmax(0,1fr)/300px 1fr;background:#080f19;color:#e9f1ff;font:14px/1.45 Inter,Arial,sans-serif;--mint:#67efd2}
+#atlas[hidden],#atlas [hidden]{display:none!important}
+#atlas *{box-sizing:border-box}
+#atlas button,#atlas select,#atlas input[type=search]{background:#142233;border:1px solid #28394c;border-radius:9px;padding:9px 12px;font:inherit;color:inherit;min-width:0}
+#atlas button:hover,#atlas button.on{color:var(--mint);background:#133334;border-color:#33796f}
+#atlas nav{grid-column:1/-1;display:flex;align-items:center;gap:18px;padding:0 22px;border-bottom:1px solid #213042}
+#atlas strong{font-size:19px;letter-spacing:-.6px}
+#atlas small,#atlas a{color:var(--mint);font:11px/1.5 monospace;letter-spacing:1px}
+#atlas nav button{margin-left:auto}
+#atlas article{overflow:auto;padding:20px;border-right:1px solid #243143;scrollbar-width:thin}
+#atlas .pair{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:9px 0}
+#atlas .wide,#atlas input,#atlas select{width:100%;accent-color:var(--mint)}
+#atlas label{display:block;margin:16px 0 6px;color:#bccce0;font-size:13px}
+#atlas p{color:#aabdd2;font-size:13px;margin:8px 0}
+#atlas hr{border:0;border-top:1px solid #28374b;margin:18px 0}
+#atlas #stage{position:relative;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 50% 43%,#243345 0%,#101c2c 45%,#080f19 83%)}
+#stage canvas{position:absolute;inset:0;touch-action:none;cursor:grab}
+#atlas .caption{position:absolute;top:5%;left:5%;pointer-events:none}
+#atlas h2{font-size:clamp(22px,3vw,40px);margin:4px 0;letter-spacing:-1.4px}
+#atlas #dock{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);width:min(92%,640px);background:#0d1826ee;border:1px solid #2b4054;border-radius:16px;padding:14px 18px;box-shadow:0 8px 32px #0004}
+#atlas #dock b{color:var(--mint)}
+#atlas #route{display:flex;gap:4px;margin-top:9px}
+#atlas #route span{flex:1;background:#233347;border-radius:5px;padding:6px 1px;text-align:center;font-size:11px}
+#atlas #route .lit{background:#7bd5ff;color:#071520;font-weight:bold}
+#atlas #route .red{background:#ff988e}
+#atlas #facts{font-size:11px;color:#93a8bf}
+#atlas #facts a{letter-spacing:0}
+#atlas #compare{background:#142435;border-radius:10px;padding:10px;margin-top:10px}
+#atlas #compare div{display:flex;justify-content:space-around}
+#atlas #compare i{display:block;border:9px solid #d99184;border-radius:50%;width:60px;height:60px;background:#233044;box-shadow:0 0 0 4px #863d49;margin:9px auto}
+#atlas #compare b{text-align:center;font-size:12px}
+@media(max-width:740px){#atlas{grid-template:54px 51dvh minmax(0,1fr)/100%}#atlas nav{padding:0 10px}#atlas nav small{display:none}#atlas article{grid-row:3;padding:14px}#atlas #dock{padding:8px;font-size:12px}#atlas #route span{font-size:9px}#atlas .caption{top:8px}#atlas h2{font-size:21px}#atlas .caption p{display:none}#atlas nav button{padding:7px}}
+</style>
+<div id="atlas">
+<nav><strong><span style="color:#67efd2">⬡</span> NeuroSpace</strong><small>BIOMEDICAL LAB &nbsp; / &nbsp; 3D ATLAS</small><button id="backLab">Preview ←</button></nav>
+<article>
+<small>01 &nbsp; VIEW</small>
+<div class="pair" id="views"><button>Heart</button><button>Breathing</button><button>Body</button><button>Skeleton</button><button>Muscles</button><button>Organs</button></div>
+<div id="layers"></div>
+<label id="flowToggle"><input type="checkbox" id="reveal" style="width:auto"> Reveal chamber flow</label><div id="motion"><button id="runMotion" class="wide">Pause motion</button>
+<label id="speedLabel" for="rate"></label><input id="rate" type="range"></div>
+<label for="slice">Section depth &nbsp; <span id="depth">Off</span></label>
+<input type="range" id="slice" min="0" max="99" value="0">
+<div class="pair"><button id="front">Front view</button><button id="undoView">Reset view</button></div>
+<hr><small>02 &nbsp; INSPECT STRUCTURES</small>
+<label for="findPart">Search this view</label><input type="search" id="findPart" placeholder="Type a structure name">
+<select style="margin-top:6px" aria-label="Choose structure" id="partMenu"></select>
+<div class="pair"><button id="solo">Isolate</button><button id="pull">Extract</button><button id="put">Return part</button><button id="restore">Rebuild all</button></div>
+<p id="numOut"></p>
+<div id="compare"><small>AIRWAY CROSS-SECTION</small><div><b><i></i>Open</b><b><i style="border-width:20px"></i>Asthma flare</b></div><p>Swelling and tightened muscle can narrow an airway. Simplified illustration, no clinical scale.</p></div>
+<hr><div id="facts">BodyParts3D, © The Database Center for Life Science licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC Attribution 4.0 International</a>. Adult male reference, selected meshes from <a href="https://github.com/ashemag/human-atlas/tree/1c38bf35c254a891200d3cedecfd57abebe83d8d" target="_blank" rel="noopener">Human Atlas</a>, compressed, recolored and animated. Lung envelopes and motion are illustrative. Educational use only.<br>NIH · <a href="https://www.nhlbi.nih.gov/health/heart/blood-flow" target="_blank">Blood flow</a> · <a href="https://www.nhlbi.nih.gov/health/lungs/breathing" target="_blank">Breathing</a> · <a href="https://www.nhlbi.nih.gov/health/asthma" target="_blank">Asthma</a></div>
+</article>
+<div id="stage"><div class="caption"><small id="count">LOADING REFERENCE MESHES</small><h2 id="viewName">The living heart</h2><p>Drag to rotate &nbsp; · &nbsp; Scroll or pinch to zoom &nbsp; · &nbsp; Tap to inspect</p></div>
+<div id="dock"><b id="chosen">Preparing the atlas…</b><div id="route"></div><div id="explain"></div></div></div>
+</div>
+<script src="software.js"></script><!--The MIT License
+
+Copyright © 2010-2024 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+-->
